@@ -276,9 +276,10 @@ class TestLiveTCPServer(unittest.TestCase):
         finally:
             dc.close()
 
-        with self.assertRaises(RuntimeError) as ctx:
-            load_production_dependencies()
-        self.assertIn("scripts.run_mock_server", str(ctx.exception))
+        with patch.dict("sys.modules", {"server.database": None}):
+            with self.assertRaises(RuntimeError) as ctx:
+                load_production_dependencies()
+            self.assertIn("scripts.run_mock_server", str(ctx.exception))
 
 
 if __name__ == "__main__":
