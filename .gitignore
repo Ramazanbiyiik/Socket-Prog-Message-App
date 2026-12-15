@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*$py.class
+data/
+*.db
+.venv/
+.pytest_cache/
+.superpowers/
+docs
