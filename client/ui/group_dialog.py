@@ -13,23 +13,26 @@ class GroupDialog(ctk.CTkToplevel):
     def __init__(self, master, users: list[str], on_create: Callable[[str, list[str]], str | None]) -> None:
         super().__init__(master, fg_color=T.BG_APP)
         self.title("Yeni Grup Oluştur")
-        self.geometry("380x480")
-        self.resizable(False, False)
+        self.geometry("400x520")
+        self.minsize(360, 460)
         self._on_create = on_create
         self._vars: dict[str, ctk.BooleanVar] = {}
 
         card = ctk.CTkFrame(self, fg_color=T.BG_CARD, corner_radius=16, border_width=1, border_color=T.BORDER)
         card.pack(fill="both", expand=True, padx=16, pady=16)
+        card.grid_columnconfigure(0, weight=1)
+        card.grid_rowconfigure(5, weight=1)  # Sadece üye listesi esner, butonlar her zaman görünür
 
         ctk.CTkLabel(
             card, text="Yeni Grup Oluştur", font=ctk.CTkFont(size=18, weight="bold"), text_color=T.TEXT_PRIMARY
-        ).pack(anchor="w", padx=20, pady=(20, 4))
+        ).grid(row=0, column=0, sticky="w", padx=20, pady=(18, 2))
+
         ctk.CTkLabel(
             card, text="Uçtan uca şifreli grup sohbeti başlatın", font=ctk.CTkFont(size=12), text_color=T.TEXT_SECONDARY
-        ).pack(anchor="w", padx=20, pady=(0, 14))
+        ).grid(row=1, column=0, sticky="w", padx=20, pady=(0, 12))
 
-        ctk.CTkLabel(card, text="Grup Adı", font=ctk.CTkFont(size=12), text_color=T.TEXT_SECONDARY).pack(
-            anchor="w", padx=20, pady=(0, 4)
+        ctk.CTkLabel(card, text="Grup Adı", font=ctk.CTkFont(size=12), text_color=T.TEXT_SECONDARY).grid(
+            row=2, column=0, sticky="w", padx=20, pady=(0, 4)
         )
         self.name = ctk.CTkEntry(
             card,
@@ -39,16 +42,23 @@ class GroupDialog(ctk.CTkToplevel):
             border_color=T.BORDER,
             placeholder_text="ör. Proje Ekibi",
         )
-        self.name.pack(fill="x", padx=20)
+        self.name.grid(row=3, column=0, sticky="ew", padx=20)
+        self.name.bind("<Return>", lambda _e: self._submit())
 
         ctk.CTkLabel(
             card, text="Üyeler (siz otomatik eklenirsiniz)", font=ctk.CTkFont(size=12), text_color=T.TEXT_SECONDARY
-        ).pack(anchor="w", padx=20, pady=(14, 4))
+        ).grid(row=4, column=0, sticky="w", padx=20, pady=(12, 4))
 
         scroll = ctk.CTkScrollableFrame(
-            card, height=190, fg_color=T.BG_INPUT, corner_radius=10, border_width=1, border_color=T.BORDER
+            card,
+            fg_color=T.BG_INPUT,
+            corner_radius=10,
+            border_width=1,
+            border_color=T.BORDER,
+            scrollbar_button_color=T.SCROLLBAR,
+            scrollbar_button_hover_color=T.SCROLLBAR_HOVER,
         )
-        scroll.pack(fill="both", expand=True, padx=20)
+        scroll.grid(row=5, column=0, sticky="nsew", padx=20)
 
         for u in users:
             var = ctk.BooleanVar(value=False)
@@ -66,17 +76,17 @@ class GroupDialog(ctk.CTkToplevel):
         if not users:
             ctk.CTkLabel(scroll, text="Eklenebilecek başka kullanıcı yok.", text_color=T.TEXT_MUTED).pack(pady=16)
 
-        self.error = ctk.CTkLabel(card, text="", font=ctk.CTkFont(size=12), text_color=T.DANGER, wraplength=310)
-        self.error.pack(pady=(8, 4))
+        self.error = ctk.CTkLabel(card, text="", font=ctk.CTkFont(size=12), text_color=T.DANGER, wraplength=320)
+        self.error.grid(row=6, column=0, sticky="ew", padx=20, pady=(6, 4))
 
         btns = ctk.CTkFrame(card, fg_color="transparent")
-        btns.pack(fill="x", padx=20, pady=(4, 18))
+        btns.grid(row=7, column=0, sticky="ew", padx=20, pady=(4, 18))
         btns.grid_columnconfigure((0, 1), weight=1)
 
         ctk.CTkButton(
             btns,
             text="İptal",
-            height=38,
+            height=40,
             corner_radius=10,
             fg_color="transparent",
             border_width=1,
@@ -88,8 +98,8 @@ class GroupDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             btns,
-            text="Oluştur",
-            height=38,
+            text="Grubu Oluştur",
+            height=40,
             corner_radius=10,
             font=ctk.CTkFont(weight="bold"),
             fg_color=T.ACCENT,
